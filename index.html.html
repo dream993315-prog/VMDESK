@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>V.M.Desk — Digital Creative Studio &amp; Tip Jar</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            blush: {
+              50: '#FFF5F7',
+              100: '#FFE4EC',
+              200: '#FFD0DF',
+              300: '#FFA8C5',
+              400: '#FF6B8B',
+              500: '#FF2E63',
+              600: '#E11D48',
+              700: '#BE123C',
+              800: '#9F1239',
+              900: '#881337',
+            },
+            coral: {
+              500: '#FF6B8B',
+              600: '#FF2E63',
+            }
+          },
+          boxShadow: {
+            'pink-soft': '0 12px 32px -8px rgba(255, 46, 99, 0.16)',
+            'pink-glow': '0 16px 40px -10px rgba(255, 46, 99, 0.34)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Client-side QR Code Generator (QRious) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+</head>
+<body class="bg-blush-50 text-slate-800 antialiased selection:bg-blush-200 selection:text-blush-900">
+
+  <!-- =====================================================================
+       PLUG-AND-PLAY PAYMENT GATEWAY CONFIGURATION
+       Edit these values anytime to connect your own payment gateway:
+       - activeMode: "hosted_link" | "merchant_upi" | "custom_sdk"
+       - hostedCheckoutUrl: Paste any Razorpay Payment Page, Cashfree Form,
+         Paytm Link, or Stripe Checkout URL here.
+       - appendAmountParam: Set true if your hosted URL supports ?amount=
+       - merchantUpiId: Paste your merchant VPA (e.g. "vmdesk@razorpay")
+       - customGatewayHandler: Paste your Razorpay / Cashfree / Stripe JS
+         SDK trigger inside this function when using "custom_sdk" mode.
+       ===================================================================== -->
+  <script>
+    const GATEWAY_CONFIG = {
+      displayName: "V.M.Desk",
+      studioTitle: "V.M.Desk Studio",
+      contactEmail: "contact@vmdesk.studio",
+      location: "India",
+
+      // Choose active mode: "hosted_link" | "merchant_upi" | "custom_sdk"
+      activeMode: "hosted_link",
+
+      // MODE 1: Hosted Payment Link / Checkout URL (Leave "" until ready)
+      hostedCheckoutUrl: "",
+      appendAmountParam: false,
+      amountParamKey: "amount",
+
+      // MODE 2: Merchant UPI VPA & Display Name (Leave "" until ready)
+      merchantUpiId: "",
+      merchantPayeeName: "V.M.Desk Studio",
+
+      // MODE 3: Custom Payment Gateway SDK Hook (Razorpay / Cashfree / etc.)
+      customGatewayHandler: function ({ amount, currency, supporterName, note, notify }) {
+        /* -------------------------------------------------------------------
+           PASTE YOUR FUTURE GATEWAY SDK CODE HERE. Example for Razorpay:
+           const rzp = new Razorpay({
+             key: "YOUR_LIVE_KEY_ID",
+             amount: amount * 100,
+             currency: currency,
+             name: "V.M.Desk Studio",
+             description: note || "Creator Tip",
+             prefill: { name: supporterName },
+             handler: function (response) {
+               notify("Payment successful! Ref: " + response.razorpay_payment_id);
+             }
+           });
+           rzp.open();
+           ------------------------------------------------------------------- */
+        notify("Custom Gateway SDK slot is ready! Add your gateway script inside GATEWAY_CONFIG.customGatewayHandler in index.html.");
+      }
+    };
+  </script>
+
+  <!-- Decorative Soft Gradient Blobs -->
+  <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div class="absolute -top-32 -left-24 h-96 w-96 rounded-full bg-blush-200/60 blur-3xl"></div>
+    <div class="absolute top-1/3 -right-24 h-[28rem] w-[28rem] rounded-full bg-pink-200/50 blur-3xl"></div>
+    <div class="absolute bottom-0 left-1/4 h-80 w-80 rounded-full bg-rose-200/40 blur-3xl"></div>
+  </div>
+
+  <!-- =====================================================================
+       1. NAVIGATION BAR
+       ===================================================================== -->
+  <header class="sticky top-0 z-40 border-b border-blush-200/80 bg-white/85 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+      <!-- Brand Identity -->
+      <a href="#home" class="group flex items-center gap-2.5 focus:outline-none">
+        <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-blush-500 to-coral-500 font-display text-base font-extrabold text-white shadow-pink-soft transition-transform duration-200 group-hover:scale-105">
+          VM
+        </span>
+        <div class="flex items-center gap-2">
+          <span class="font-display text-xl font-extrabold tracking-tight text-slate-900">V.M.Desk</span>
+          <span class="rounded-full bg-blush-100 px-2.5 py-0.5 text-xs font-semibold text-blush-700 border border-blush-200">
+            Studio
+          </span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex">
+        <a href="#home" class="transition-colors hover:text-blush-600">Home</a>
+        <a href="#about" class="transition-colors hover:text-blush-600">About</a>
+        <a href="#tip-jar" class="transition-colors hover:text-blush-600">Tip Jar / Support</a>
+        <a href="#policies" class="transition-colors hover:text-blush-600">Contact &amp; Policies</a>
+      </nav>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-2.5">
+        <button id="open-gateway-modal-top" type="button" title="Configure Payment Gateway" class="inline-flex items-center gap-1.5 rounded-full border border-blush-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:border-blush-400 hover:text-blush-600">
+          <svg class="h-4 w-4 text-blush-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span class="hidden sm:inline">Gateway Setup</span>
+        </button>
+
+        <a href="#tip-jar" class="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blush-500 to-coral-500 px-4 py-2.5 text-sm font-semibold text-white shadow-pink-soft transition-all hover:brightness-105 active:scale-95">
+          <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" />
+          </svg>
+          <span>Support</span>
+        </a>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" class="inline-flex items-center justify-center rounded-xl border border-blush-200 bg-white p-2.5 text-slate-700 hover:bg-blush-50 md:hidden">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden border-t border-blush-100 bg-white px-4 py-3 md:hidden">
+      <div class="flex flex-col space-y-2 text-sm font-medium text-slate-700">
+        <a href="#home" class="rounded-xl px-3 py-2 hover:bg-blush-50 hover:text-blush-600">Home</a>
+        <a href="#about" class="rounded-xl px-3 py-2 hover:bg-blush-50 hover:text-blush-600">About</a>
+        <a href="#tip-jar" class="rounded-xl px-3 py-2 hover:bg-blush-50 hover:text-blush-600">Tip Jar / Support</a>
+        <a href="#policies" class="rounded-xl px-3 py-2 hover:bg-blush-50 hover:text-blush-600">Contact &amp; Policies</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- =====================================================================
+         2. HOME / HERO SECTION
+         ===================================================================== -->
+    <section id="home" class="mx-auto max-w-6xl px-4 pt-12 pb-16 sm:px-6 md:pt-20 md:pb-24">
+      <div class="grid items-center gap-10 lg:grid-cols-12">
+        <!-- Left Content -->
+        <div class="lg:col-span-7">
+          <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-blush-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-blush-700 shadow-sm">
+            <span class="h-2 w-2 rounded-full bg-blush-500 animate-pulse"></span>
+            <span>Independent Creative Studio • Open for Support &amp; Projects</span>
+          </div>
+
+          <h1 class="font-display text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
+            Hi, welcome to <span class="bg-gradient-to-r from-blush-600 to-coral-500 bg-clip-text text-transparent">V.M.Desk</span>
+          </h1>
+
+          <!-- Personal Bio -->
+          <p class="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+            Welcome to <strong>V.M.Desk Studio</strong> — an independent digital creative studio and personal portfolio crafting clean visuals, thoughtful digital resources, and everyday creative inspiration. Thanks for stopping by and fueling independent work!
+          </p>
+
+          <!-- Primary & Secondary CTAs -->
+          <div class="mt-8 flex flex-wrap items-center gap-4">
+            <a href="#tip-jar" class="inline-flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-blush-500 to-coral-500 px-6 py-3.5 text-base font-bold text-white shadow-pink-glow transition-all hover:-translate-y-0.5 hover:brightness-105">
+              <span>Support V.M.Desk</span>
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </a>
+            <a href="#about" class="inline-flex items-center justify-center rounded-2xl border border-blush-200 bg-white px-6 py-3.5 text-base font-semibold text-slate-700 shadow-sm transition-all hover:border-blush-300 hover:bg-blush-50">
+              Explore Work / About
+            </a>
+          </div>
+
+          <!-- Trust / Quick Highlights -->
+          <div class="mt-9 flex flex-wrap items-center gap-6 text-xs font-medium text-slate-500 sm:text-sm">
+            <div class="flex items-center gap-2">
+              <span class="flex h-6 w-6 items-center justify-center rounded-full bg-blush-100 text-blush-600">✓</span>
+              <span>Instant INR &amp; UPI Support</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="flex h-6 w-6 items-center justify-center rounded-full bg-blush-100 text-blush-600">✓</span>
+              <span>No Supporter Account Required</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="flex h-6 w-6 items-center justify-center rounded-full bg-blush-100 text-blush-600">✓</span>
+              <span>100% Independent Creator</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Creator Profile Card -->
+        <div class="lg:col-span-5">
+          <div class="relative rounded-3xl border border-blush-200 bg-white p-6 shadow-pink-soft sm:p-8">
+            <div class="absolute -top-4 right-6 rounded-full bg-gradient-to-r from-blush-500 to-coral-500 px-3.5 py-1 text-xs font-bold text-white shadow-sm">
+              Creator Desk
+            </div>
+
+            <div class="flex items-center gap-4">
+              <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blush-100 to-blush-200 font-display text-2xl font-extrabold text-blush-700 border border-blush-300">
+                V.M
+              </div>
+              <div>
+                <h2 class="font-display text-xl font-bold text-slate-900">V.M.Desk</h2>
+                <p class="text-sm font-medium text-blush-600">Digital Design • Creative Assets • Builds</p>
+              </div>
+            </div>
+
+            <div class="mt-5 rounded-2xl bg-blush-50/90 p-4 border border-blush-100">
+              <p class="text-xs font-semibold uppercase tracking-wider text-blush-700">Bio</p>
+              <p class="mt-1.5 text-sm leading-relaxed text-slate-600">
+                Designing clean digital experiences, aesthetic templates, and original creative projects from India. Every tip directly supports new free releases and late-night studio sessions.
+              </p>
+            </div>
+
+            <div class="mt-5 grid grid-cols-3 gap-3 text-center">
+              <div class="rounded-2xl border border-blush-100 bg-white p-3">
+                <p class="font-display text-lg font-extrabold text-blush-600">25+</p>
+                <p class="text-xs text-slate-500">Projects</p>
+              </div>
+              <div class="rounded-2xl border border-blush-100 bg-white p-3">
+                <p class="font-display text-lg font-extrabold text-blush-600">UPI</p>
+                <p class="text-xs text-slate-500">Quick Tips</p>
+              </div>
+              <div class="rounded-2xl border border-blush-100 bg-white p-3">
+                <p class="font-display text-lg font-extrabold text-blush-600">100%</p>
+                <p class="text-xs text-slate-500">Indie Built</p>
+              </div>
+            </div>
+
+            <a href="#tip-jar" class="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-blush-100 px-4 py-3 text-sm font-bold text-blush-700 transition-colors hover:bg-blush-200">
+              <span>Send a Quick Tip (₹50)</span>
+              <span>✨</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         3. ABOUT & PORTFOLIO HIGHLIGHTS SECTION
+         ===================================================================== -->
+    <section id="about" class="border-y border-blush-200/70 bg-white/75 py-16 md:py-24">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6">
+        <div class="mx-auto max-w-2xl text-center">
+          <span class="rounded-full bg-blush-100 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-blush-700">
+            About V.M.Desk Studio
+          </span>
+          <h2 class="mt-3 font-display text-3xl font-extrabold text-slate-900 sm:text-4xl">
+            What We Craft at the Desk
+          </h2>
+          <p class="mt-3 text-base text-slate-600">
+            V.M.Desk Studio blends minimalist aesthetics with practical digital craftsmanship. Here is a snapshot of the work your support makes possible.
+          </p>
+        </div>
+
+        <!-- Three Vibrant Portfolio Pillars -->
+        <div class="mt-12 grid gap-6 md:grid-cols-3">
+          <!-- Card 1 -->
+          <div class="group rounded-3xl border border-blush-200 bg-white p-7 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-pink-soft">
+            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blush-500 to-coral-500 text-xl text-white shadow-sm">
+              ✦
+            </div>
+            <h3 class="mt-5 font-display text-xl font-bold text-slate-900">Digital Design &amp; Visuals</h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-slate-600">
+              Clean interface layouts, brand identity kits, social graphics, and modern visual storytelling tailored for creators and indie launches.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-2">
+              <span class="rounded-full bg-blush-50 px-3 py-1 text-xs font-medium text-blush-700 border border-blush-200">UI Concepts</span>
+              <span class="rounded-full bg-blush-50 px-3 py-1 text-xs font-medium text-blush-700 border border-blush-200">Brand Kits</span>
+            </div>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="group rounded-3xl border border-blush-200 bg-white p-7 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-pink-soft">
+            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-500 to-rose-500 text-xl text-white shadow-sm">
+              ◈
+            </div>
+            <h3 class="mt-5 font-display text-xl font-bold text-slate-900">Creative Tools &amp; Templates</h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-slate-600">
+              Lightweight web templates, productivity workflows, and downloadable creator resources built to save time and elevate online presence.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-2">
+              <span class="rounded-full bg-blush-50 px-3 py-1 text-xs font-medium text-blush-700 border border-blush-200">Web Templates</span>
+              <span class="rounded-full bg-blush-50 px-3 py-1 text-xs font-medium text-blush-700 border border-blush-200">Digital Assets</span>
+            </div>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="group rounded-3xl border border-blush-200 bg-white p-7 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-pink-soft">
+            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-coral-500 to-blush-600 text-xl text-white shadow-sm">
+              ♥
+            </div>
+            <h3 class="mt-5 font-display text-xl font-bold text-slate-900">Community &amp; Open Releases</h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-slate-600">
+              Free guides, open experiments, and behind-the-scenes studio notes shared openly with the community—kept ad-free through voluntary supporter tips.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-2">
+              <span class="rounded-full bg-blush-50 px-3 py-1 text-xs font-medium text-blush-700 border border-blush-200">Free Guides</span>
+              <span class="rounded-full bg-blush-50 px-3 py-1 text-xs font-medium text-blush-700 border border-blush-200">Reader Supported</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. SUPPORT / PLUG-AND-PLAY UPI & GATEWAY TIP JAR SECTION
+         ===================================================================== -->
+    <section id="tip-jar" class="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24">
+      <div class="mx-auto max-w-2xl text-center">
+        <span class="rounded-full bg-blush-100 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-blush-700">
+          Support V.M.Desk
+        </span>
+        <h2 class="mt-3 font-display text-3xl font-extrabold text-slate-900 sm:text-4xl">
+          Tip Jar — Fuel the Studio
+        </h2>
+        <p class="mt-3 text-base text-slate-600">
+          Enjoyed a project, design, or resource from V.M.Desk? Choose a tip amount below and pay seamlessly via UPI or your preferred payment method.
+        </p>
+      </div>
+
+      <div class="mt-12 grid gap-8 lg:grid-cols-12">
+        <!-- Left: Interactive Tip Selector & Gateway Switcher -->
+        <div class="rounded-3xl border border-blush-200 bg-white p-6 shadow-pink-soft sm:p-8 lg:col-span-7">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blush-100 pb-4">
+            <div>
+              <h3 class="font-display text-xl font-bold text-slate-900">Select Tip Amount</h3>
+              <p class="text-xs text-slate-500">Pick a preset INR pill or type any custom amount</p>
+            </div>
+            <span id="gateway-status-pill" class="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 border border-amber-200">
+              Gateway Slot Ready
+            </span>
+          </div>
+
+          <!-- Preset Amount Pills (₹50, ₹100, ₹250, ₹500, ₹1,000) -->
+          <div class="mt-6 grid grid-cols-3 gap-2.5 sm:grid-cols-5" id="preset-grid">
+            <button type="button" data-amount="50" data-label="Mini Boost" class="preset-btn flex flex-col items-center justify-center rounded-2xl border-2 border-blush-500 bg-blush-50 p-3 text-center transition-all">
+              <span class="text-lg">🌸</span>
+              <span class="mt-1 font-display text-base font-extrabold text-slate-900">₹50</span>
+              <span class="text-[11px] font-medium text-blush-700">Mini Boost</span>
+            </button>
+
+            <button type="button" data-amount="100" data-label="Spark" class="preset-btn flex flex-col items-center justify-center rounded-2xl border border-blush-200 bg-white p-3 text-center transition-all hover:border-blush-400 hover:bg-blush-50/50">
+              <span class="text-lg">✨</span>
+              <span class="mt-1 font-display text-base font-extrabold text-slate-900">₹100</span>
+              <span class="text-[11px] font-medium text-slate-500">Spark</span>
+            </button>
+
+            <button type="button" data-amount="250" data-label="Studio Fuel" class="preset-btn flex flex-col items-center justify-center rounded-2xl border border-blush-200 bg-white p-3 text-center transition-all hover:border-blush-400 hover:bg-blush-50/50">
+              <span class="text-lg">🎨</span>
+              <span class="mt-1 font-display text-base font-extrabold text-slate-900">₹250</span>
+              <span class="text-[11px] font-medium text-slate-500">Studio Fuel</span>
+            </button>
+
+            <button type="button" data-amount="500" data-label="Super Supporter" class="preset-btn flex flex-col items-center justify-center rounded-2xl border border-blush-200 bg-white p-3 text-center transition-all hover:border-blush-400 hover:bg-blush-50/50">
+              <span class="text-lg">🚀</span>
+              <span class="mt-1 font-display text-base font-extrabold text-slate-900">₹500</span>
+              <span class="text-[11px] font-medium text-slate-500">Super</span>
+            </button>
+
+            <button type="button" data-amount="1000" data-label="Patron" class="preset-btn col-span-3 flex flex-col items-center justify-center rounded-2xl border border-blush-200 bg-white p-3 text-center transition-all hover:border-blush-400 hover:bg-blush-50/50 sm:col-span-1">
+              <span class="text-lg">💖</span>
+              <span class="mt-1 font-display text-base font-extrabold text-slate-900">₹1,000</span>
+              <span class="text-[11px] font-medium text-slate-500">Patron</span>
+            </button>
+          </div>
+
+          <!-- Custom Amount Input -->
+          <div class="mt-5">
+            <label for="custom-amount" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+              Or Enter Custom Amount (INR ₹)
+            </label>
+            <div class="relative mt-1.5">
+              <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 font-display text-lg font-bold text-blush-600">₹</span>
+              <input id="custom-amount" type="number" min="1" max="100000" value="50" placeholder="Enter amount (INR)" class="w-full rounded-2xl border border-blush-200 bg-blush-50/50 py-3 pr-4 pl-9 font-display text-lg font-bold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:border-blush-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blush-200" />
+            </div>
+          </div>
+
+          <!-- Supporter Name & Message -->
+          <div class="mt-5 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="supporter-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                Your Name / Handle (Optional)
+              </label>
+              <input id="supporter-name" type="text" maxlength="40" placeholder="e.g. Aarav or @creativefan" class="mt-1.5 w-full rounded-2xl border border-blush-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blush-500 focus:outline-none focus:ring-2 focus:ring-blush-200" />
+            </div>
+            <div>
+              <label for="supporter-note" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                Kind Note (Optional)
+              </label>
+              <input id="supporter-note" type="text" maxlength="100" placeholder="Keep creating awesome work!" class="mt-1.5 w-full rounded-2xl border border-blush-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blush-500 focus:outline-none focus:ring-2 focus:ring-blush-200" />
+            </div>
+          </div>
+
+          <!-- Gateway Integration Mode Selector (Plug & Play) -->
+          <div class="mt-5 rounded-2xl border border-blush-200 bg-blush-50/60 p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-blush-800">Payment Gateway Mode</span>
+              <button id="open-gateway-modal-inline" type="button" class="text-xs font-bold text-blush-600 underline hover:text-blush-700">
+                + Plug In Your Gateway
+              </button>
+            </div>
+            <div class="mt-2.5 grid grid-cols-3 gap-2">
+              <button type="button" data-mode="hosted_link" class="mode-tab-btn rounded-xl border border-blush-500 bg-white px-2.5 py-2 text-xs font-bold text-blush-700 shadow-sm">
+                Hosted Link
+              </button>
+              <button type="button" data-mode="merchant_upi" class="mode-tab-btn rounded-xl border border-blush-200 bg-white/70 px-2.5 py-2 text-xs font-semibold text-slate-600 hover:bg-white">
+                Merchant UPI
+              </button>
+              <button type="button" data-mode="custom_sdk" class="mode-tab-btn rounded-xl border border-blush-200 bg-white/70 px-2.5 py-2 text-xs font-semibold text-slate-600 hover:bg-white">
+                Custom SDK
+              </button>
+            </div>
+            <p id="mode-helper-text" class="mt-2 text-xs text-slate-600">
+              Mode 1: Connects to any hosted checkout URL (Razorpay Page, Cashfree Form, Paytm Link, or Stripe).
+            </p>
+          </div>
+
+          <!-- Primary Checkout Action Button -->
+          <div class="mt-6 space-y-3">
+            <button id="primary-pay-btn" type="button" class="flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-blush-500 to-coral-500 px-6 py-4 text-base font-bold text-white shadow-pink-glow transition-all hover:-translate-y-0.5 hover:brightness-105">
+              <span id="primary-pay-label">Proceed to Tip ₹50</span>
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </button>
+
+            <!-- Leave a Supporter Wall Note Button -->
+            <button id="post-note-btn" type="button" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-600 transition-colors hover:border-blush-300 hover:text-blush-600">
+              + Post Your Shoutout to the Supporter Wall
+            </button>
+          </div>
+
+          <!-- Inline Status Message Box -->
+          <div id="tip-feedback" class="mt-4 hidden rounded-2xl border border-blush-200 bg-blush-50 px-4 py-3 text-xs font-medium text-blush-900"></div>
+        </div>
+
+        <!-- Right: Dynamic Scannable QR Card + Supporter Wall -->
+        <div class="flex flex-col gap-6 lg:col-span-5">
+          <!-- Dynamic QR Code Card -->
+          <div class="rounded-3xl border border-blush-200 bg-white p-6 text-center shadow-pink-soft">
+            <span class="inline-block rounded-full bg-blush-100 px-3 py-1 text-xs font-bold text-blush-700">
+              Scan &amp; Support
+            </span>
+            <h3 class="mt-2 font-display text-lg font-bold text-slate-900">Dynamic Payment QR</h3>
+            <p id="qr-subtitle" class="mt-1 text-xs text-slate-500">
+              Updates automatically once you add your gateway URL or merchant UPI ID
+            </p>
+
+            <!-- QR Canvas Container -->
+            <div class="mx-auto mt-4 inline-flex flex-col items-center rounded-3xl border-2 border-dashed border-blush-300 bg-blush-50/70 p-4">
+              <canvas id="tip-qr-canvas" class="rounded-xl bg-white p-2 shadow-sm"></canvas>
+              <span class="mt-2.5 font-display text-xs font-bold tracking-wide text-blush-700">
+                V.M.Desk Studio • <span id="qr-badge-amount">₹50</span>
+              </span>
+            </div>
+
+            <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+              <button id="download-qr-btn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-blush-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-blush-400 hover:text-blush-600">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span>Download QR</span>
+              </button>
+              <button id="copy-link-btn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-blush-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-blush-400 hover:text-blush-600">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                <span id="copy-link-text">Copy Payment URI</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Recent Supporters Wall -->
+          <div class="rounded-3xl border border-blush-200 bg-white p-6 shadow-sm">
+            <div class="flex items-center justify-between">
+              <h4 class="font-display text-base font-bold text-slate-900">Recent Supporter Notes</h4>
+              <span class="text-xs font-semibold text-blush-600">♥ Wall</span>
+            </div>
+            <div id="supporter-wall-list" class="mt-4 space-y-3">
+              <div class="rounded-2xl bg-blush-50/80 p-3.5 border border-blush-100">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-bold text-slate-800">Riya S.</span>
+                  <span class="rounded-full bg-white px-2.5 py-0.5 font-semibold text-blush-600 border border-blush-200">₹250 Studio Fuel</span>
+                </div>
+                <p class="mt-1 text-xs text-slate-600">Love the clean aesthetics and templates from V.M.Desk!</p>
+              </div>
+              <div class="rounded-2xl bg-blush-50/80 p-3.5 border border-blush-100">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-bold text-slate-800">@dev_rohan</span>
+                  <span class="rounded-full bg-white px-2.5 py-0.5 font-semibold text-blush-600 border border-blush-200">₹50 Mini Boost</span>
+                </div>
+                <p class="mt-1 text-xs text-slate-600">Small boost for your latest UI kit. Keep creating!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         5. PAYMENT GATEWAY KYC COMPLIANCE & POLICY PAGES SECTION
+         (About Us, Terms & Conditions, Privacy Policy, Refund Policy, Contact)
+         ===================================================================== -->
+    <section id="policies" class="border-t border-blush-200 bg-white py-16 md:py-24">
+      <div class="mx-auto max-w-5xl px-4 sm:px-6">
+        <div class="text-center">
+          <span class="rounded-full bg-blush-100 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-blush-700">
+            Transparency &amp; Compliance
+          </span>
+          <h2 class="mt-3 font-display text-3xl font-extrabold text-slate-900">
+            Studio Policies &amp; Contact Information
+          </h2>
+          <p class="mt-2 text-sm text-slate-600">
+            Official terms, privacy disclosures, refund guidelines, and support details for V.M.Desk Studio.
+          </p>
+        </div>
+
+        <!-- Interactive Policy Tab Buttons -->
+        <div class="mt-8 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Studio Policy Pages">
+          <button type="button" data-policy="about-policy" class="policy-tab rounded-full bg-blush-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition-all sm:text-sm">
+            About Us
+          </button>
+          <button type="button" data-policy="terms-policy" class="policy-tab rounded-full border border-blush-200 bg-blush-50 px-4 py-2 text-xs font-semibold text-slate-700 transition-all hover:bg-blush-100 sm:text-sm">
+            Terms &amp; Conditions
+          </button>
+          <button type="button" data-policy="privacy-policy" class="policy-tab rounded-full border border-blush-200 bg-blush-50 px-4 py-2 text-xs font-semibold text-slate-700 transition-all hover:bg-blush-100 sm:text-sm">
+            Privacy Policy
+          </button>
+          <button type="button" data-policy="refund-policy" class="policy-tab rounded-full border border-blush-200 bg-blush-50 px-4 py-2 text-xs font-semibold text-slate-700 transition-all hover:bg-blush-100 sm:text-sm">
+            Refund &amp; Cancellation
+          </button>
+          <button type="button" data-policy="contact-policy" class="policy-tab rounded-full border border-blush-200 bg-blush-50 px-4 py-2 text-xs font-semibold text-slate-700 transition-all hover:bg-blush-100 sm:text-sm">
+            Contact Us
+          </button>
+        </div>
+
+        <!-- Policy Content Panels -->
+        <div class="mt-8 rounded-3xl border border-blush-200 bg-blush-50/50 p-6 sm:p-8">
+          <!-- TAB 1: ABOUT US -->
+          <article id="about-policy" class="policy-panel space-y-4 text-sm leading-relaxed text-slate-700">
+            <h3 class="font-display text-xl font-bold text-slate-900">About Us — V.M.Desk Studio</h3>
+            <p>
+              <strong>V.M.Desk Studio</strong> (operating online as <strong>V.M.Desk</strong>) is an independent digital creative studio based in India. We specialize in creating digital design concepts, UI/UX layouts, web templates, educational guides, and curated digital content for the online community.
+            </p>
+            <p>
+              Our website serves as both a personal creative portfolio and a voluntary supporter hub where visitors, readers, and clients can explore our work and contribute optional tips ("Treats") to support ongoing free digital releases.
+            </p>
+            <div class="rounded-2xl border border-blush-200 bg-white p-4 text-xs text-slate-600">
+              <p><strong>Operating Brand:</strong> V.M.Desk Studio</p>
+              <p class="mt-1"><strong>Primary Activity:</strong> Digital Creative Design, Web Templates &amp; Voluntary Creator Support</p>
+              <p class="mt-1"><strong>Country of Operation:</strong> India</p>
+            </div>
+          </article>
+
+          <!-- TAB 2: TERMS & CONDITIONS -->
+          <article id="terms-policy" class="policy-panel hidden space-y-4 text-sm leading-relaxed text-slate-700">
+            <h3 class="font-display text-xl font-bold text-slate-900">Terms &amp; Conditions</h3>
+            <p class="text-xs text-slate-500">Effective Date: December 2026</p>
+            <p>
+              Welcome to <strong>V.M.Desk Studio</strong>. By accessing this website or initiating a payment/tip through our integrated payment channels, you agree to be bound by the following Terms &amp; Conditions:
+            </p>
+            <ul class="list-disc space-y-2 pl-5">
+              <li><strong>Nature of Contributions:</strong> Payments made through the Tip Jar are voluntary monetary contributions ("tips") offered by supporters in appreciation of V.M.Desk's digital content and creative work. A tip does not constitute a purchase of equity, physical goods, or guaranteed custom services unless explicitly agreed upon in writing.</li>
+              <li><strong>Intellectual Property:</strong> All visual assets, layouts, text, branding, and portfolio showcases displayed on V.M.Desk Studio remain the intellectual property of V.M.Desk unless explicitly marked as open-source or free to redistribute.</li>
+              <li><strong>Lawful Use:</strong> Supporters agree not to submit unlawful, defamatory, abusive, or fraudulent messages or payment instructions through our supporter forms or payment links.</li>
+              <li><strong>Governing Law:</strong> These terms are governed by and construed in accordance with the laws of India, and any disputes shall be subject to the exclusive jurisdiction of courts in India.</li>
+            </ul>
+          </article>
+
+          <!-- TAB 3: PRIVACY POLICY -->
+          <article id="privacy-policy" class="policy-panel hidden space-y-4 text-sm leading-relaxed text-slate-700">
+            <h3 class="font-display text-xl font-bold text-slate-900">Privacy Policy</h3>
+            <p class="text-xs text-slate-500">Effective Date: December 2026</p>
+            <p>
+              <strong>V.M.Desk Studio</strong> respects your privacy and is committed to protecting any personal information you share when visiting our portfolio or supporting our work.
+            </p>
+            <ul class="list-disc space-y-2 pl-5">
+              <li><strong>Information We Collect:</strong> When you voluntarily submit a supporter note or contact inquiry, we may receive the display name, email address, and message you choose to provide.</li>
+              <li><strong>Payment Processing Security:</strong> We do <strong>not</strong> store your credit/debit card numbers, bank account details, or UPI PINs on this website. All financial transactions are processed securely through PCI-DSS compliant third-party payment aggregators and NPCI UPI rails.</li>
+              <li><strong>How Information Is Used:</strong> Any contact or supporter details provided are used solely to acknowledge tips, respond to support inquiries, and maintain transaction records required for accounting and regulatory compliance.</li>
+              <li><strong>Your Rights:</strong> You may request correction or deletion of any message or contact inquiry you submitted by emailing us at <span class="font-semibold text-blush-700">contact@vmdesk.studio</span>.</li>
+            </ul>
+          </article>
+
+          <!-- TAB 4: REFUND & CANCELLATION POLICY -->
+          <article id="refund-policy" class="policy-panel hidden space-y-4 text-sm leading-relaxed text-slate-700">
+            <h3 class="font-display text-xl font-bold text-slate-900">Refund &amp; Cancellation Policy</h3>
+            <p class="text-xs text-slate-500">Effective Date: December 2026</p>
+            <p>
+              Please read our Refund &amp; Cancellation Policy carefully before making a contribution on <strong>V.M.Desk Studio</strong>:
+            </p>
+            <ul class="list-disc space-y-2 pl-5">
+              <li><strong>Voluntary Tips &amp; Digital Support:</strong> Because tips and treats are voluntary, non-commercial appreciation contributions—and digital content is delivered instantaneously—all processed tips are <strong>final and non-refundable</strong> once completed.</li>
+              <li><strong>Duplicate or Technical Errors:</strong> If you were charged twice due to a technical gateway error or experienced a failed transaction where funds were debited from your bank/UPI account, please contact us within <strong>7 days</strong> with your transaction reference ID.</li>
+              <li><strong>Resolution Timeline:</strong> Verified duplicate or erroneous charges will be refunded to your original payment source within <strong>5–7 working days</strong> in accordance with banking and payment gateway settlement timelines.</li>
+            </ul>
+          </article>
+
+          <!-- TAB 5: CONTACT US -->
+          <article id="contact-policy" class="policy-panel hidden text-sm leading-relaxed text-slate-700">
+            <div class="grid gap-8 md:grid-cols-12">
+              <div class="space-y-4 md:col-span-5">
+                <h3 class="font-display text-xl font-bold text-slate-900">Contact V.M.Desk Studio</h3>
+                <p>
+                  Have a question about a tip transaction, collaboration inquiry, or digital release? Reach out directly and we will respond within <strong>24–48 business hours</strong>.
+                </p>
+                <div class="space-y-2.5 rounded-2xl border border-blush-200 bg-white p-4 text-xs">
+                  <p><strong>Studio Name:</strong> V.M.Desk Studio</p>
+                  <p><strong>Support Email:</strong> <a href="mailto:contact@vmdesk.studio" class="font-semibold text-blush-600 underline">contact@vmdesk.studio</a></p>
+                  <p><strong>Support Hours:</strong> Mon – Sat, 10:00 AM – 6:00 PM IST</p>
+                  <p><strong>Location:</strong> India</p>
+                </div>
+              </div>
+
+              <!-- Interactive Contact Form -->
+              <form id="contact-form" class="space-y-3.5 rounded-2xl border border-blush-200 bg-white p-5 md:col-span-7">
+                <div>
+                  <label for="contact-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">Your Name</label>
+                  <input id="contact-name" type="text" required placeholder="Enter your name" class="mt-1 w-full rounded-xl border border-blush-200 px-3.5 py-2 text-sm focus:border-blush-500 focus:outline-none focus:ring-2 focus:ring-blush-200" />
+                </div>
+                <div>
+                  <label for="contact-email" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">Email Address</label>
+                  <input id="contact-email" type="email" required placeholder="you@example.com" class="mt-1 w-full rounded-xl border border-blush-200 px-3.5 py-2 text-sm focus:border-blush-500 focus:outline-none focus:ring-2 focus:ring-blush-200" />
+                </div>
+                <div>
+                  <label for="contact-msg" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">Message / Transaction Query</label>
+                  <textarea id="contact-msg" rows="3" required placeholder="How can V.M.Desk help you?" class="mt-1 w-full rounded-xl border border-blush-200 px-3.5 py-2 text-sm focus:border-blush-500 focus:outline-none focus:ring-2 focus:ring-blush-200"></textarea>
+                </div>
+                <button type="submit" class="w-full rounded-xl bg-gradient-to-r from-blush-500 to-coral-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:brightness-105">
+                  Send Message
+                </button>
+                <div id="contact-feedback" class="hidden rounded-xl bg-emerald-50 px-3.5 py-2 text-xs font-medium text-emerald-700 border border-emerald-200"></div>
+              </form>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       FOOTER WITH QUICK POLICY ANCHOR LINKS
+       ===================================================================== -->
+  <footer class="border-t border-blush-200 bg-blush-100/70 py-10">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 text-center sm:px-6 md:flex-row md:text-left">
+      <div>
+        <div class="flex items-center justify-center gap-2 md:justify-start">
+          <span class="font-display text-lg font-extrabold text-slate-900">V.M.Desk</span>
+          <span class="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-blush-700 border border-blush-200">Studio</span>
+        </div>
+        <p class="mt-1 text-xs text-slate-600">
+          © <span id="current-year"></span> V.M.Desk Studio. All rights reserved. Built with love in India.
+        </p>
+      </div>
+
+      <!-- Direct Policy Links (Required by Payment Gateways) -->
+      <div class="flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-slate-600">
+        <button type="button" data-jump-policy="about-policy" class="hover:text-blush-600">About Us</button>
+        <span class="text-blush-300">•</span>
+        <button type="button" data-jump-policy="terms-policy" class="hover:text-blush-600">Terms &amp; Conditions</button>
+        <span class="text-blush-300">•</span>
+        <button type="button" data-jump-policy="privacy-policy" class="hover:text-blush-600">Privacy Policy</button>
+        <span class="text-blush-300">•</span>
+        <button type="button" data-jump-policy="refund-policy" class="hover:text-blush-600">Refund Policy</button>
+        <span class="text-blush-300">•</span>
+        <button type="button" data-jump-policy="contact-policy" class="hover:text-blush-600">Contact Us</button>
+        <span class="text-blush-300">•</span>
+        <button id="open-gateway-modal-footer" type="button" class="text-blush-600 hover:underline">Gateway Setup</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       GATEWAY SETUP & LIVE TEST MODAL (PLUG IN YOUR GATEWAY ANYTIME)
+       ===================================================================== -->
+  <div id="gateway-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+    <div class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-blush-200 bg-white p-6 shadow-2xl sm:p-7">
+      <div class="flex items-center justify-between border-b border-blush-100 pb-4">
+        <div>
+          <span class="rounded-full bg-blush-100 px-2.5 py-0.5 text-[11px] font-bold text-blush-700">Owner Helper</span>
+          <h3 class="mt-1 font-display text-xl font-bold text-slate-900">Plug In Your Payment Gateway</h3>
+        </div>
+        <button id="close-gateway-modal" type="button" aria-label="Close Modal" class="rounded-xl border border-blush-200 p-2 text-slate-500 hover:bg-blush-50 hover:text-slate-800">
+          ✕
+        </button>
+      </div>
+
+      <p class="mt-3 text-xs leading-relaxed text-slate-600">
+        Test your payment gateway right here in the browser, then copy the generated <code class="rounded bg-blush-50 px-1.5 py-0.5 font-mono text-blush-700">GATEWAY_CONFIG</code> snippet into the top of <code class="rounded bg-blush-50 px-1.5 py-0.5 font-mono text-blush-700">index.html</code> so it stays saved permanently.
+      </p>
+
+      <div class="mt-4 space-y-4">
+        <div>
+          <label for="cfg-mode-select" class="block text-xs font-bold uppercase tracking-wider text-slate-600">1. Choose Integration Mode</label>
+          <select id="cfg-mode-select" class="mt-1.5 w-full rounded-xl border border-blush-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-blush-500 focus:outline-none">
+            <option value="hosted_link">Mode 1: Hosted Payment Link / Checkout URL</option>
+            <option value="merchant_upi">Mode 2: Merchant UPI ID (VPA) &amp; QR Code</option>
+            <option value="custom_sdk">Mode 3: Custom JS SDK Hook (Razorpay / Cashfree / Stripe)</option>
+          </select>
+        </div>
+
+        <div id="cfg-hosted-fields" class="space-y-3">
+          <div>
+            <label for="cfg-hosted-url" class="block text-xs font-bold uppercase tracking-wider text-slate-600">Hosted Checkout / Payment Page URL</label>
+            <input id="cfg-hosted-url" type="url" placeholder="https://rzp.io/l/your-link or https://payments.cashfree.com/forms/..." class="mt-1.5 w-full rounded-xl border border-blush-200 px-3.5 py-2.5 text-sm focus:border-blush-500 focus:outline-none" />
+          </div>
+          <label class="flex items-center gap-2 text-xs text-slate-600">
+            <input id="cfg-append-amt" type="checkbox" class="rounded border-blush-300 text-blush-600 focus:ring-blush-500" />
+            <span>Append selected amount as query parameter (<code class="font-mono">?amount=50</code>)</span>
+          </label>
+        </div>
+
+        <div id="cfg-upi-fields" class="hidden space-y-3">
+          <div>
+            <label for="cfg-upi-id" class="block text-xs font-bold uppercase tracking-wider text-slate-600">Merchant UPI ID (VPA)</label>
+            <input id="cfg-upi-id" type="text" placeholder="e.g. vmdesk@razorpay or vmdesk@icici" class="mt-1.5 w-full rounded-xl border border-blush-200 px-3.5 py-2.5 text-sm focus:border-blush-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="cfg-payee-name" class="block text-xs font-bold uppercase tracking-wider text-slate-600">Merchant Display Name</label>
+            <input id="cfg-payee-name" type="text" value="V.M.Desk Studio" class="mt-1.5 w-full rounded-xl border border-blush-200 px-3.5 py-2.5 text-sm focus:border-blush-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div id="cfg-sdk-fields" class="hidden rounded-2xl border border-blush-200 bg-blush-50/70 p-3.5 text-xs text-slate-700">
+          <p class="font-bold text-blush-800">How Custom SDK Mode Works:</p>
+          <p class="mt-1">
+            When you get your Razorpay, Cashfree, or Stripe JS SDK snippet, paste their <code class="font-mono">&lt;script&gt;</code> tag in <code class="font-mono">&lt;head&gt;</code> and paste their <code class="font-mono">checkout()</code> call inside <code class="font-mono">GATEWAY_CONFIG.customGatewayHandler</code> at the top of <code class="font-mono">index.html</code>.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5 pt-2">
+          <button id="apply-gateway-cfg-btn" type="button" class="flex-1 rounded-xl bg-gradient-to-r from-blush-500 to-coral-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:brightness-105">
+            Apply &amp; Test Live
+          </button>
+          <button id="copy-config-snippet-btn" type="button" class="rounded-xl border border-blush-200 bg-blush-50 px-4 py-2.5 text-xs font-bold text-blush-700 hover:bg-blush-100">
+            Copy Config Code
+          </button>
+        </div>
+
+        <div id="modal-cfg-feedback" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-medium text-emerald-800"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       INTERACTIVE LOGIC (GATEWAY ENGINE, QR CODE, POLICY TABS, WALL)
+       ===================================================================== -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // 1. Set current year in footer
+      document.getElementById("current-year").textContent = new Date().getFullYear();
+
+      // 2. Mobile menu toggle
+      const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+      const mobileMenu = document.getElementById("mobile-menu");
+      mobileMenuBtn.addEventListener("click", () => {
+        mobileMenu.classList.toggle("hidden");
+      });
+      mobileMenu.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => mobileMenu.classList.add("hidden"));
+      });
+
+      // 3. Tip Jar & Plug-and-Play Gateway State
+      let currentAmount = 50;
+      let currentLabel = "Mini Boost";
+
+      const presetButtons = document.querySelectorAll(".preset-btn");
+      const customAmountInput = document.getElementById("custom-amount");
+      const supporterNameInput = document.getElementById("supporter-name");
+      const supporterNoteInput = document.getElementById("supporter-note");
+      const primaryPayBtn = document.getElementById("primary-pay-btn");
+      const primaryPayLabel = document.getElementById("primary-pay-label");
+      const gatewayStatusPill = document.getElementById("gateway-status-pill");
+      const modeTabBtns = document.querySelectorAll(".mode-tab-btn");
+      const modeHelperText = document.getElementById("mode-helper-text");
+      const qrBadgeAmount = document.getElementById("qr-badge-amount");
+      const qrSubtitle = document.getElementById("qr-subtitle");
+      const qrCanvas = document.getElementById("tip-qr-canvas");
+      const tipFeedback = document.getElementById("tip-feedback");
+
+      // Initialize QRious instance
+      let qrGenerator = null;
+      if (window.QRious) {
+        qrGenerator = new QRious({
+          element: qrCanvas,
+          size: 185,
+          level: "M",
+          foreground: "#881337",
+          background: "#FFFFFF",
+          value: window.location.href
+        });
+      }
+
+      // Build UPI URI when Merchant UPI ID is provided
+      function buildUpiUri(amount) {
+        const params = new URLSearchParams({
+          pa: GATEWAY_CONFIG.merchantUpiId.trim(),
+          pn: GATEWAY_CONFIG.merchantPayeeName || GATEWAY_CONFIG.studioTitle,
+          am: String(amount),
+          cu: "INR",
+          tn: `Tip for ${GATEWAY_CONFIG.displayName}`
+        });
+        return `upi://pay?${params.toString()}`;
+      }
+
+      // Build Hosted Checkout URL (with optional ?amount= parameter)
+      function buildHostedUrl(amount) {
+        const rawUrl = (GATEWAY_CONFIG.hostedCheckoutUrl || "").trim();
+        if (!rawUrl) return "";
+        if (!GATEWAY_CONFIG.appendAmountParam) return rawUrl;
+        try {
+          const parsed = new URL(rawUrl);
+          parsed.searchParams.set(GATEWAY_CONFIG.amountParamKey || "amount", String(amount));
+          return parsed.toString();
+        } catch (e) {
+          const sep = rawUrl.includes("?") ? "&" : "?";
+          return `${rawUrl}${sep}${encodeURIComponent(GATEWAY_CONFIG.amountParamKey || "amount")}=${amount}`;
+        }
+      }
+
+      // Get active payment target string for QR & Copy button
+      function getActivePaymentTarget(amount) {
+        if (GATEWAY_CONFIG.activeMode === "merchant_upi" && GATEWAY_CONFIG.merchantUpiId.trim()) {
+          return buildUpiUri(amount);
+        }
+        if (GATEWAY_CONFIG.activeMode === "hosted_link" && GATEWAY_CONFIG.hostedCheckoutUrl.trim()) {
+          return buildHostedUrl(amount);
+        }
+        return window.location.href.split("#")[0] + "#tip-jar";
+      }
+
+      // Sync UI, Gateway Status Pill, Mode Tabs, and QR code
+      function updateTipState(amount, label = "Custom Tip") {
+        const safeAmount = Math.max(1, Math.min(100000, Number(amount) || 50));
+        currentAmount = safeAmount;
+        currentLabel = label;
+
+        const formatted = `₹${safeAmount.toLocaleString("en-IN")}`;
+        qrBadgeAmount.textContent = formatted;
+
+        // Highlight active mode tab
+        modeTabBtns.forEach((btn) => {
+          const isSelected = btn.dataset.mode === GATEWAY_CONFIG.activeMode;
+          btn.classList.toggle("border-blush-500", isSelected);
+          btn.classList.toggle("bg-white", isSelected);
+          btn.classList.toggle("text-blush-700", isSelected);
+          btn.classList.toggle("font-bold", isSelected);
+          btn.classList.toggle("shadow-sm", isSelected);
+
+          btn.classList.toggle("border-blush-200", !isSelected);
+          btn.classList.toggle("bg-white/70", !isSelected);
+          btn.classList.toggle("text-slate-600", !isSelected);
+          btn.classList.toggle("font-semibold", !isSelected);
+        });
+
+        // Update helper copy, status badge, CTA label & QR code based on mode
+        const mode = GATEWAY_CONFIG.activeMode;
+        if (mode === "hosted_link") {
+          const hasUrl = Boolean(GATEWAY_CONFIG.hostedCheckoutUrl.trim());
+          modeHelperText.textContent = "Mode 1: Opens your hosted payment gateway link (Razorpay Page, Cashfree Form, Paytm Link, or Stripe).";
+          if (hasUrl) {
+            gatewayStatusPill.textContent = "Hosted Gateway Active";
+            gatewayStatusPill.className = "rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200";
+            primaryPayLabel.textContent = `Pay ${formatted} via Checkout`;
+            qrSubtitle.textContent = `Scan to open ${GATEWAY_CONFIG.displayName}'s checkout page`;
+          } else {
+            gatewayStatusPill.textContent = "Gateway Slot Ready";
+            gatewayStatusPill.className = "rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 border border-amber-200";
+            primaryPayLabel.textContent = `Configure Gateway to Pay ${formatted}`;
+            qrSubtitle.textContent = "Currently points to Tip Jar — add your checkout URL in Gateway Setup";
+          }
+        } else if (mode === "merchant_upi") {
+          const hasUpi = Boolean(GATEWAY_CONFIG.merchantUpiId.trim() && GATEWAY_CONFIG.merchantUpiId.includes("@"));
+          modeHelperText.textContent = "Mode 2: Generates a live UPI QR code & mobile intent link for GPay, PhonePe, and Paytm.";
+          if (hasUpi) {
+            gatewayStatusPill.textContent = "Merchant UPI Active";
+            gatewayStatusPill.className = "rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200";
+            primaryPayLabel.textContent = `Pay ${formatted} via UPI App`;
+            qrSubtitle.textContent = `Scan with any UPI app to pay ${formatted} to ${GATEWAY_CONFIG.merchantPayeeName}`;
+          } else {
+            gatewayStatusPill.textContent = "UPI VPA Not Set";
+            gatewayStatusPill.className = "rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 border border-amber-200";
+            primaryPayLabel.textContent = `Add Merchant UPI ID (${formatted})`;
+            qrSubtitle.textContent = "Enter your Merchant UPI VPA in Gateway Setup to activate live UPI QR";
+          }
+        } else {
+          modeHelperText.textContent = "Mode 3: Triggers your custom JavaScript SDK handler (Razorpay, Cashfree, Stripe, etc.).";
+          gatewayStatusPill.textContent = "Custom SDK Hook";
+          gatewayStatusPill.className = "rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold text-purple-700 border border-purple-200";
+          primaryPayLabel.textContent = `Pay ${formatted} (Custom Gateway)`;
+          qrSubtitle.textContent = `Scan to open ${GATEWAY_CONFIG.displayName}'s Tip Jar`;
+        }
+
+        if (qrGenerator) {
+          qrGenerator.value = getActivePaymentTarget(safeAmount);
+        }
+      }
+
+      // Primary Checkout Button Action
+      primaryPayBtn.addEventListener("click", () => {
+        const supporterName = supporterNameInput.value.trim();
+        const note = supporterNoteInput.value.trim();
+        const mode = GATEWAY_CONFIG.activeMode;
+
+        if (mode === "hosted_link") {
+          const checkoutUrl = buildHostedUrl(currentAmount);
+          if (!checkoutUrl) {
+            showTipMessage("No payment gateway URL is connected yet. Click 'Gateway Setup' to plug in your payment link!");
+            openGatewayModal();
+            return;
+          }
+          window.open(checkoutUrl, "_blank", "noopener,noreferrer");
+          showTipMessage(`Opening secure checkout for ₹${currentAmount.toLocaleString("en-IN")}...`);
+        } else if (mode === "merchant_upi") {
+          const vpa = GATEWAY_CONFIG.merchantUpiId.trim();
+          if (!vpa || !vpa.includes("@")) {
+            showTipMessage("No Merchant UPI ID is configured yet. Click 'Gateway Setup' to add your VPA!");
+            openGatewayModal();
+            return;
+          }
+          const upiUri = buildUpiUri(currentAmount);
+          window.location.href = upiUri;
+          showTipMessage(`Launching UPI app for ₹${currentAmount.toLocaleString("en-IN")} to ${GATEWAY_CONFIG.merchantPayeeName} (or scan the QR code on desktop).`);
+        } else if (mode === "custom_sdk") {
+          GATEWAY_CONFIG.customGatewayHandler({
+            amount: currentAmount,
+            currency: "INR",
+            supporterName,
+            note,
+            notify: showTipMessage
+          });
+        }
+      });
+
+      // Switch Gateway Mode Tabs
+      modeTabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          GATEWAY_CONFIG.activeMode = btn.dataset.mode;
+          updateTipState(currentAmount, currentLabel);
+        });
+      });
+
+      // Preset button clicks
+      presetButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          presetButtons.forEach((b) => {
+            b.classList.remove("border-2", "border-blush-500", "bg-blush-50");
+            b.classList.add("border", "border-blush-200", "bg-white");
+          });
+          btn.classList.remove("border", "border-blush-200", "bg-white");
+          btn.classList.add("border-2", "border-blush-500", "bg-blush-50");
+
+          const amt = Number(btn.dataset.amount);
+          const lbl = btn.dataset.label;
+          customAmountInput.value = amt;
+          updateTipState(amt, lbl);
+        });
+      });
+
+      // Custom input changes
+      customAmountInput.addEventListener("input", () => {
+        presetButtons.forEach((b) => {
+          b.classList.remove("border-2", "border-blush-500", "bg-blush-50");
+          b.classList.add("border", "border-blush-200", "bg-white");
+        });
+        updateTipState(customAmountInput.value, "Custom Tip");
+      });
+
+      // Download QR PNG
+      document.getElementById("download-qr-btn").addEventListener("click", () => {
+        try {
+          const dataUrl = qrCanvas.toDataURL("image/png");
+          const link = document.createElement("a");
+          link.download = `VMDesk-Payment-QR-${currentAmount}.png`;
+          link.href = dataUrl;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showTipMessage("QR code image downloaded!");
+        } catch (err) {
+          showTipMessage("Right-click or long-press the QR code to save the image.");
+        }
+      });
+
+      // Copy Payment URI / Link
+      document.getElementById("copy-link-btn").addEventListener("click", () => {
+        const target = getActivePaymentTarget(currentAmount);
+        const tempInput = document.createElement("input");
+        tempInput.value = target;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempInput);
+
+        const copyText = document.getElementById("copy-link-text");
+        copyText.textContent = "Copied!";
+        showTipMessage(`Copied payment target: ${target}`);
+        setTimeout(() => {
+          copyText.textContent = "Copy Payment URI";
+        }, 2000);
+      });
+
+      // Supporter Wall Shoutout Submission
+      document.getElementById("post-note-btn").addEventListener("click", () => {
+        const name = supporterNameInput.value.trim() || "Kind Supporter";
+        const note = supporterNoteInput.value.trim() || `Sent a ₹${currentAmount} ${currentLabel} to V.M.Desk!`;
+        const wall = document.getElementById("supporter-wall-list");
+
+        const entry = document.createElement("div");
+        entry.className = "rounded-2xl bg-blush-50/90 p-3.5 border border-blush-200 transition-all";
+        entry.innerHTML = `
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-900"></span>
+            <span class="rounded-full bg-white px-2.5 py-0.5 font-semibold text-blush-600 border border-blush-200">₹${currentAmount.toLocaleString("en-IN")} ${currentLabel}</span>
+          </div>
+          <p class="mt-1 text-xs text-slate-600"></p>
+        `;
+        entry.querySelector("span.font-bold").textContent = name;
+        entry.querySelector("p").textContent = note;
+
+        wall.prepend(entry);
+        supporterNoteInput.value = "";
+        showTipMessage("Thank you! Your note has been added to the Supporter Wall.");
+      });
+
+      function showTipMessage(msg) {
+        tipFeedback.textContent = msg;
+        tipFeedback.classList.remove("hidden");
+      }
+
+      // 4. Gateway Configuration Modal Logic
+      const gatewayModal = document.getElementById("gateway-modal");
+      const cfgModeSelect = document.getElementById("cfg-mode-select");
+      const cfgHostedFields = document.getElementById("cfg-hosted-fields");
+      const cfgUpiFields = document.getElementById("cfg-upi-fields");
+      const cfgSdkFields = document.getElementById("cfg-sdk-fields");
+      const cfgHostedUrl = document.getElementById("cfg-hosted-url");
+      const cfgAppendAmt = document.getElementById("cfg-append-amt");
+      const cfgUpiId = document.getElementById("cfg-upi-id");
+      const cfgPayeeName = document.getElementById("cfg-payee-name");
+      const modalCfgFeedback = document.getElementById("modal-cfg-feedback");
+
+      function syncModalFieldsVisibility() {
+        const val = cfgModeSelect.value;
+        cfgHostedFields.classList.toggle("hidden", val !== "hosted_link");
+        cfgUpiFields.classList.toggle("hidden", val !== "merchant_upi");
+        cfgSdkFields.classList.toggle("hidden", val !== "custom_sdk");
+      }
+
+      function openGatewayModal() {
+        cfgModeSelect.value = GATEWAY_CONFIG.activeMode;
+        cfgHostedUrl.value = GATEWAY_CONFIG.hostedCheckoutUrl;
+        cfgAppendAmt.checked = GATEWAY_CONFIG.appendAmountParam;
+        cfgUpiId.value = GATEWAY_CONFIG.merchantUpiId;
+        cfgPayeeName.value = GATEWAY_CONFIG.merchantPayeeName;
+        modalCfgFeedback.classList.add("hidden");
+        syncModalFieldsVisibility();
+        gatewayModal.classList.remove("hidden");
+        gatewayModal.classList.add("flex");
+      }
+
+      function closeGatewayModal() {
+        gatewayModal.classList.add("hidden");
+        gatewayModal.classList.remove("flex");
+      }
+
+      document.getElementById("open-gateway-modal-top").addEventListener("click", openGatewayModal);
+      document.getElementById("open-gateway-modal-inline").addEventListener("click", openGatewayModal);
+      document.getElementById("open-gateway-modal-footer").addEventListener("click", openGatewayModal);
+      document.getElementById("close-gateway-modal").addEventListener("click", closeGatewayModal);
+      gatewayModal.addEventListener("click", (e) => {
+        if (e.target === gatewayModal) closeGatewayModal();
+      });
+      cfgModeSelect.addEventListener("change", syncModalFieldsVisibility);
+
+      document.getElementById("apply-gateway-cfg-btn").addEventListener("click", () => {
+        GATEWAY_CONFIG.activeMode = cfgModeSelect.value;
+        GATEWAY_CONFIG.hostedCheckoutUrl = cfgHostedUrl.value.trim();
+        GATEWAY_CONFIG.appendAmountParam = cfgAppendAmt.checked;
+        GATEWAY_CONFIG.merchantUpiId = cfgUpiId.value.trim();
+        GATEWAY_CONFIG.merchantPayeeName = cfgPayeeName.value.trim() || "V.M.Desk Studio";
+
+        updateTipState(currentAmount, currentLabel);
+        modalCfgFeedback.textContent = "Applied live! Test the Tip Jar button or QR code now, or click 'Copy Config Code' to save permanently in index.html.";
+        modalCfgFeedback.classList.remove("hidden");
+      });
+
+      document.getElementById("copy-config-snippet-btn").addEventListener("click", () => {
+        const snippet = `activeMode: "${cfgModeSelect.value}",\nhostedCheckoutUrl: "${cfgHostedUrl.value.trim()}",\nappendAmountParam: ${cfgAppendAmt.checked},\nmerchantUpiId: "${cfgUpiId.value.trim()}",\nmerchantPayeeName: "${(cfgPayeeName.value.trim() || "V.M.Desk Studio")}",`;
+        const tempArea = document.createElement("textarea");
+        tempArea.value = snippet;
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempArea);
+
+        modalCfgFeedback.textContent = "Config snippet copied! Paste it inside GATEWAY_CONFIG in index.html.";
+        modalCfgFeedback.classList.remove("hidden");
+      });
+
+      // 5. Policy Tabs & Footer Jump Navigation
+      const policyTabs = document.querySelectorAll(".policy-tab");
+      const policyPanels = document.querySelectorAll(".policy-panel");
+
+      function activatePolicyTab(targetId) {
+        policyTabs.forEach((tab) => {
+          const isMatch = tab.dataset.policy === targetId;
+          tab.classList.toggle("bg-blush-600", isMatch);
+          tab.classList.toggle("text-white", isMatch);
+          tab.classList.toggle("font-bold", isMatch);
+          tab.classList.toggle("shadow-sm", isMatch);
+
+          tab.classList.toggle("border", !isMatch);
+          tab.classList.toggle("border-blush-200", !isMatch);
+          tab.classList.toggle("bg-blush-50", !isMatch);
+          tab.classList.toggle("text-slate-700", !isMatch);
+          tab.classList.toggle("font-semibold", !isMatch);
+        });
+
+        policyPanels.forEach((panel) => {
+          panel.classList.toggle("hidden", panel.id !== targetId);
+        });
+      }
+
+      policyTabs.forEach((tab) => {
+        tab.addEventListener("click", () => activatePolicyTab(tab.dataset.policy));
+      });
+
+      document.querySelectorAll("[data-jump-policy]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.dataset.jumpPolicy;
+          activatePolicyTab(targetId);
+          document.getElementById("policies").scrollIntoView({ behavior: "smooth" });
+        });
+      });
+
+      // 5. Contact Form Submission Feedback
+      document.getElementById("contact-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const feedback = document.getElementById("contact-feedback");
+        feedback.textContent = `Thanks for reaching out to ${STUDIO_CONFIG.studioTitle}! Your message has been recorded. For urgent payment queries, email ${STUDIO_CONFIG.contactEmail}.`;
+        feedback.classList.remove("hidden");
+        e.target.reset();
+      });
+
+      // Initial render
+      updateTipState(50, "Mini Boost");
+    });
+  </script>
+</body>
+</html>
